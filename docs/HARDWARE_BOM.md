@@ -4,7 +4,7 @@ Below is the complete equipment list required to build the **CameraTracker** pan
 
 ---
 
-## 🛠️ Stack 1: Recommended Setup (ESP32 + TMC2209 Silent Steppers + Smartphone)
+## Stack 1: Recommended Setup (ESP32 + TMC2209 Silent Steppers + Smartphone)
 
 | Item | Description / Spec | Est. Price (USD) | Purpose / Notes |
 | :--- | :--- | :--- | :--- |
@@ -24,7 +24,7 @@ Below is the complete equipment list required to build the **CameraTracker** pan
 
 ---
 
-## 🛠️ Stack 2: Alternative Setup (Raspberry Pi 4/5 + Servo Driver + Web Camera)
+## Stack 2: Alternative Setup (Raspberry Pi 4/5 + Servo Driver + Web Camera)
 
 | Item | Description / Spec | Est. Price (USD) | Purpose / Notes |
 | :--- | :--- | :--- | :--- |
@@ -36,7 +36,7 @@ Below is the complete equipment list required to build the **CameraTracker** pan
 
 ---
 
-## 🧰 Tools Required for Assembly
+## Tools Required for Assembly
 - Soldering iron + solder (for pin headers if needed)
 - Wire stripper & jumper wires (Dupont female-to-female and male-to-female)
 - Screwdriver set (Hex 2.0mm, 2.5mm, 3.0mm, Phillips)

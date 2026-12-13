@@ -76,7 +76,7 @@ async function startCamera() {
     });
 
     videoElement.srcObject = stream;
-    log(`Camera started (facing: ${currentFacingMode})`);
+    log(`Camera started (facing mode: ${currentFacingMode})`);
 
     videoElement.onloadedmetadata = () => {
       canvasElement.width = videoElement.videoWidth;
@@ -159,12 +159,12 @@ function onPoseResults(results) {
 
     // Calculate Normalized Pan Delta (-1.0 to +1.0)
     const rawPanDelta = (targetX - centerX) / (width / 2);
-    panDeltaBadge.textContent = `Pan Δ: ${rawPanDelta.toFixed(2)}`;
+    panDeltaBadge.textContent = `Pan Delta: ${rawPanDelta.toFixed(2)}`;
 
     // Send Motor Command via WebSocket if connected
     sendMotorCommand(rawPanDelta);
   } else {
-    panDeltaBadge.textContent = 'Pan Δ: No Target';
+    panDeltaBadge.textContent = 'Pan Delta: No Target';
   }
 
   canvasCtx.restore();
@@ -187,7 +187,7 @@ btnToggleCamera.addEventListener('click', () => {
 // Toggle Tracking Pause
 btnToggleTracking.addEventListener('click', () => {
   isTrackingActive = !isTrackingActive;
-  btnToggleTracking.textContent = isTrackingActive ? '🎯 Pause Tracking' : '▶️ Resume Tracking';
+  btnToggleTracking.textContent = isTrackingActive ? 'Pause Tracking' : 'Resume Tracking';
   log(`Tracking ${isTrackingActive ? 'resumed' : 'paused'}`);
 });
 
@@ -217,7 +217,7 @@ function startRecording() {
 
     mediaRecorder.start();
     isRecording = true;
-    btnRecord.textContent = '⏹️ Stop & Save Video';
+    btnRecord.textContent = 'Stop & Save Video';
     btnRecord.classList.add('recording');
     recTimerBadge.style.display = 'inline-block';
 
@@ -226,7 +226,7 @@ function startRecording() {
       const elapsedSec = Math.floor((Date.now() - recordingStartTime) / 1000);
       const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
       const secs = String(elapsedSec % 60).padStart(2, '0');
-      recTimerBadge.textContent = `🔴 REC ${mins}:${secs}`;
+      recTimerBadge.textContent = `REC ${mins}:${secs}`;
     }, 1000);
 
     log('Video recording started...');
@@ -239,7 +239,7 @@ function stopRecording() {
   if (mediaRecorder && isRecording) {
     mediaRecorder.stop();
     isRecording = false;
-    btnRecord.textContent = '🔴 Start Recording';
+    btnRecord.textContent = 'Start Recording';
     btnRecord.classList.remove('recording');
     recTimerBadge.style.display = 'none';
     clearInterval(recTimerInterval);
@@ -276,13 +276,13 @@ btnConnectEsp.addEventListener('click', () => {
 
   ws.onopen = () => {
     connectionDot.className = 'status-dot connected';
-    btnConnectEsp.textContent = '⚡ ESP32 Connected';
-    log('Connected to ESP32 motor controller!');
+    btnConnectEsp.textContent = 'ESP32 Connected';
+    log('Connected to ESP32 motor controller.');
   };
 
   ws.onclose = () => {
     connectionDot.className = 'status-dot disconnected';
-    btnConnectEsp.textContent = '⚡ Connect ESP32';
+    btnConnectEsp.textContent = 'Connect ESP32';
     log('Disconnected from ESP32.');
   };
 

@@ -6,7 +6,6 @@ Designed for easy execution in WSL / Linux.
 import http.server
 import socketserver
 import os
-import sys
 
 PORT = 8000
 DIRECTORY = os.path.dirname(os.path.realpath(__file__))
@@ -18,10 +17,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     os.chdir(DIRECTORY)
     with socketserver.TCPServer(("", PORT), Handler) as httpd:
-        print(f"==================================================")
-        print(f"🚀 CameraTracker WebApp running!")
-        print(f"👉 Local (WSL / Windows): http://localhost:{PORT}")
-        print(f"==================================================")
+        print("==================================================")
+        print("CameraTracker WebApp running!")
+        print(f"Local (WSL / Windows): http://localhost:{PORT}")
+        print("==================================================")
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
