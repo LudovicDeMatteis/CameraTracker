@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>CameraTracker</title>
   <link rel="stylesheet" href="style.css">
   
@@ -35,21 +35,15 @@
       <div class="deadband-box"></div>
     </main>
 
-    <!-- Controls Toolbar -->
+    <!-- Controls Toolbar (2x2 Grid) -->
     <footer class="controls-bar">
-      <div class="control-group">
-        <select id="select-track-mode" class="select-input">
-          <option value="couple">Mode: Couple Midpoint</option>
-          <option value="solo">Mode: Solo Dancer</option>
-        </select>
-        <button id="btn-toggle-camera" class="btn btn-secondary">Switch Camera</button>
-        <button id="btn-toggle-tracking" class="btn btn-primary">Pause Tracking</button>
-      </div>
-
-      <div class="control-group">
-        <button id="btn-record" class="btn btn-danger">Start Recording</button>
-        <button id="btn-connect-esp" class="btn btn-secondary">Connect ESP32</button>
-      </div>
+      <select id="select-track-mode" class="select-input">
+        <option value="couple">Mode: Couple Midpoint</option>
+        <option value="solo">Mode: Solo Dancer</option>
+      </select>
+      <button id="btn-toggle-camera" class="btn btn-secondary">Switch Camera</button>
+      <button id="btn-record" class="btn btn-danger">Start Recording</button>
+      <button id="btn-connect-esp" class="btn btn-secondary">Connect ESP32</button>
     </footer>
 
     <!-- Log Console -->

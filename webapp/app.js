@@ -20,7 +20,6 @@ const connectionDot = document.getElementById('connection-dot');
 
 const selectTrackMode = document.getElementById('select-track-mode');
 const btnToggleCamera = document.getElementById('btn-toggle-camera');
-const btnToggleTracking = document.getElementById('btn-toggle-tracking');
 const btnRecord = document.getElementById('btn-record');
 const btnConnectEsp = document.getElementById('btn-connect-esp');
 const btnClearLog = document.getElementById('btn-clear-log');
@@ -253,13 +252,6 @@ selectTrackMode.addEventListener('change', (e) => {
 btnToggleCamera.addEventListener('click', () => {
   currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
   startCamera();
-});
-
-// Toggle Tracking Pause
-btnToggleTracking.addEventListener('click', () => {
-  isTrackingActive = !isTrackingActive;
-  btnToggleTracking.textContent = isTrackingActive ? 'Pause Tracking' : 'Resume Tracking';
-  log(`Tracking ${isTrackingActive ? 'resumed' : 'paused'}`);
 });
 
 // Video Recording & Download (MediaRecorder)
