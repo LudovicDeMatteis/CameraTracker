@@ -75,6 +75,13 @@ pose.onResults(onPoseResults);
 
 // Start Camera Stream
 async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    const errorMsg = "Camera access blocked: Mobile browsers require HTTPS. Please run localtunnel (npx localtunnel --port 8000) or open via localhost.";
+    log(`ERROR: ${errorMsg}`);
+    alert(errorMsg);
+    return;
+  }
+
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       video: {
