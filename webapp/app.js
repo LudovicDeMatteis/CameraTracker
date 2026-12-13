@@ -57,13 +57,13 @@ btnClearLog.addEventListener('click', () => {
   logConsole.textContent = '';
 });
 
-// Setup MediaPipe Pose
+// Setup MediaPipe Pose (Lite Model for high FPS mobile performance)
 const pose = new Pose({
   locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
 });
 
 pose.setOptions({
-  modelComplexity: 1,
+  modelComplexity: 0, // 0 = Lite (mobile optimized, ultra fast), 1 = Full
   smoothLandmarks: true,
   enableSegmentation: false,
   minDetectionConfidence: 0.5,
@@ -85,8 +85,8 @@ async function startCamera() {
     const stream = await navigator.mediaDevices.getUserMedia({
       video: {
         facingMode: currentFacingMode,
-        width: { ideal: 1280 },
-        height: { ideal: 720 }
+        width: { ideal: 960 },
+        height: { ideal: 540 }
       },
       audio: true
     });
@@ -172,30 +172,6 @@ function onPoseResults(results) {
       smoothedTargetX = EMA_ALPHA * rawTargetX + (1 - EMA_ALPHA) * smoothedTargetX;
       smoothedTargetY = EMA_ALPHA * rawTargetY + (1 - EMA_ALPHA) * smoothedTargetY;
     }
-
-    // Calculate Bounding Box around target
-    let minX = width, maxX = 0, minY = height, maxY = 0;
-    landmarks.forEach((lm) => {
-      const px = lm.x * width;
-      const py = lm.y * height;
-      if (px < minX) minX = px;
-      if (px > maxX) maxX = px;
-      if (py < minY) minY = py;
-      if (py > maxY) maxY = py;
-    });
-
-    // Draw Skeleton Keypoints
-    canvasCtx.fillStyle = '#38bdf8';
-    landmarks.forEach((lm) => {
-      canvasCtx.beginPath();
-      canvasCtx.arc(lm.x * width, lm.y * height, 3, 0, 2 * Math.PI);
-      canvasCtx.fill();
-    });
-
-    // Draw Subject Bounding Box
-    canvasCtx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
-    canvasCtx.lineWidth = 1;
-    canvasCtx.strokeRect(minX, minY, maxX - minX, maxY - minY);
 
     // Draw Target Crosshair at Smoothed Position
     canvasCtx.strokeStyle = '#22c55e';
