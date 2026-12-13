@@ -1,7 +1,8 @@
 /**
  * CameraTracker Web App MVP
  * - MediaPipe Pose estimation for target tracking
- * - Canvas overlay with target crosshair & vector
+ * - Canvas overlay with target crosshair, bounding box, & EMA motion smoothing
+ * - Target Mode: Couple Midpoint vs Solo Dancer
  * - HTML5 MediaRecorder video recording & auto-download (.webm/.mp4)
  * - WebSocket communication for ESP32 pan motor control
  */
@@ -13,9 +14,11 @@ const canvasCtx = canvasElement.getContext('2d');
 
 const fpsBadge = document.getElementById('fps-badge');
 const panDeltaBadge = document.getElementById('pan-delta-badge');
+const targetLockBadge = document.getElementById('target-lock-badge');
 const recTimerBadge = document.getElementById('rec-timer');
 const connectionDot = document.getElementById('connection-dot');
 
+const selectTrackMode = document.getElementById('select-track-mode');
 const btnToggleCamera = document.getElementById('btn-toggle-camera');
 const btnToggleTracking = document.getElementById('btn-toggle-tracking');
 const btnRecord = document.getElementById('btn-record');
@@ -25,6 +28,7 @@ const logConsole = document.getElementById('log-console');
 
 // Application State
 let isTrackingActive = true;
+let trackingMode = 'couple'; // 'couple' or 'solo'
 let isRecording = false;
 let currentFacingMode = 'user'; // 'user' or 'environment'
 let mediaRecorder = null;
@@ -32,10 +36,16 @@ let recordedChunks = [];
 let recordingStartTime = 0;
 let recTimerInterval = null;
 
+// Motion Smoothing State (Exponential Moving Average Filter)
+let smoothedTargetX = null;
+let smoothedTargetY = null;
+const EMA_ALPHA = 0.25; // 0.1 = super smooth/slow, 0.5 = fast/responsive
+let lastTargetDetectTime = 0;
+const TARGET_TIMEOUT_MS = 1500;
+
 let ws = null;
 let lastFrameTime = performance.now();
 let frameCount = 0;
-let currentFps = 0;
 
 // Logging Utility
 function log(msg) {
@@ -96,7 +106,7 @@ async function processVideoFrame() {
   const now = performance.now();
   frameCount++;
   if (now - lastFrameTime >= 1000) {
-    currentFps = Math.round((frameCount * 1000) / (now - lastFrameTime));
+    const currentFps = Math.round((frameCount * 1000) / (now - lastFrameTime));
     fpsBadge.textContent = `${currentFps} FPS`;
     frameCount = 0;
     lastFrameTime = now;
@@ -105,7 +115,6 @@ async function processVideoFrame() {
   if (isTrackingActive && pose) {
     await pose.send({ image: videoElement });
   } else {
-    // Draw raw video if tracking paused
     canvasCtx.drawImage(videoElement, 0, 0, canvasElement.width, canvasElement.height);
   }
 
@@ -122,49 +131,96 @@ function onPoseResults(results) {
   const height = canvasElement.height;
   const centerX = width / 2;
   const centerY = height / 2;
+  const now = Date.now();
 
   if (results.poseLandmarks) {
-    // MediaPipe Hip points (Landmarks 23 & 24) or Shoulders (11 & 12)
-    const leftHip = results.poseLandmarks[23];
-    const rightHip = results.poseLandmarks[24];
-    const leftShoulder = results.poseLandmarks[11];
-    const rightShoulder = results.poseLandmarks[12];
+    lastTargetDetectTime = now;
+    targetLockBadge.textContent = 'Target: Locked';
+    targetLockBadge.className = 'hud-badge locked';
 
-    // Compute target center of gravity (midpoint of shoulders and hips)
-    const targetX = ((leftHip.x + rightHip.x + leftShoulder.x + rightShoulder.x) / 4) * width;
-    const targetY = ((leftHip.y + rightHip.y + leftShoulder.y + rightShoulder.y) / 4) * height;
+    // Extract landmarks
+    const landmarks = results.poseLandmarks;
+    const leftHip = landmarks[23];
+    const rightHip = landmarks[24];
+    const leftShoulder = landmarks[11];
+    const rightShoulder = landmarks[12];
+    const nose = landmarks[0];
+
+    let rawTargetX, rawTargetY;
+
+    if (trackingMode === 'couple') {
+      // Couple Mode: Midpoint between torso bounds
+      rawTargetX = ((leftHip.x + rightHip.x + leftShoulder.x + rightShoulder.x) / 4) * width;
+      rawTargetY = ((leftHip.y + rightHip.y + leftShoulder.y + rightShoulder.y) / 4) * height;
+    } else {
+      // Solo Mode: Centroid centered on chest/spine
+      rawTargetX = ((leftShoulder.x + rightShoulder.x) / 2) * width;
+      rawTargetY = ((leftShoulder.y + rightShoulder.y + nose.y) / 3) * height;
+    }
+
+    // Apply Exponential Moving Average (EMA) Filter
+    if (smoothedTargetX === null) {
+      smoothedTargetX = rawTargetX;
+      smoothedTargetY = rawTargetY;
+    } else {
+      smoothedTargetX = EMA_ALPHA * rawTargetX + (1 - EMA_ALPHA) * smoothedTargetX;
+      smoothedTargetY = EMA_ALPHA * rawTargetY + (1 - EMA_ALPHA) * smoothedTargetY;
+    }
+
+    // Calculate Bounding Box around target
+    let minX = width, maxX = 0, minY = height, maxY = 0;
+    landmarks.forEach((lm) => {
+      const px = lm.x * width;
+      const py = lm.y * height;
+      if (px < minX) minX = px;
+      if (px > maxX) maxX = px;
+      if (py < minY) minY = py;
+      if (py > maxY) maxY = py;
+    });
 
     // Draw Skeleton Keypoints
     canvasCtx.fillStyle = '#38bdf8';
-    results.poseLandmarks.forEach((lm) => {
+    landmarks.forEach((lm) => {
       canvasCtx.beginPath();
-      canvasCtx.arc(lm.x * width, lm.y * height, 4, 0, 2 * Math.PI);
+      canvasCtx.arc(lm.x * width, lm.y * height, 3, 0, 2 * Math.PI);
       canvasCtx.fill();
     });
 
-    // Draw Target Crosshair
-    canvasCtx.strokeStyle = '#ef4444';
+    // Draw Subject Bounding Box
+    canvasCtx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+    canvasCtx.lineWidth = 1;
+    canvasCtx.strokeRect(minX, minY, maxX - minX, maxY - minY);
+
+    // Draw Target Crosshair at Smoothed Position
+    canvasCtx.strokeStyle = '#22c55e';
     canvasCtx.lineWidth = 3;
     canvasCtx.beginPath();
-    canvasCtx.arc(targetX, targetY, 20, 0, 2 * Math.PI);
+    canvasCtx.arc(smoothedTargetX, smoothedTargetY, 18, 0, 2 * Math.PI);
     canvasCtx.stroke();
 
-    // Draw Error Vector Line (from Center to Target)
+    // Draw Error Vector Line (Center to Smoothed Target)
     canvasCtx.strokeStyle = '#eab308';
     canvasCtx.lineWidth = 2;
     canvasCtx.beginPath();
     canvasCtx.moveTo(centerX, centerY);
-    canvasCtx.lineTo(targetX, targetY);
+    canvasCtx.lineTo(smoothedTargetX, smoothedTargetY);
     canvasCtx.stroke();
 
     // Calculate Normalized Pan Delta (-1.0 to +1.0)
-    const rawPanDelta = (targetX - centerX) / (width / 2);
+    const rawPanDelta = (smoothedTargetX - centerX) / (width / 2);
     panDeltaBadge.textContent = `Pan Delta: ${rawPanDelta.toFixed(2)}`;
 
-    // Send Motor Command via WebSocket if connected
+    // Send Motor Command via WebSocket
     sendMotorCommand(rawPanDelta);
   } else {
-    panDeltaBadge.textContent = 'Pan Delta: No Target';
+    // Target lost timeout handling
+    if (now - lastTargetDetectTime > TARGET_TIMEOUT_MS) {
+      targetLockBadge.textContent = 'Target: Searching';
+      targetLockBadge.className = 'hud-badge searching';
+      panDeltaBadge.textContent = 'Pan Delta: No Target';
+      smoothedTargetX = null;
+      smoothedTargetY = null;
+    }
   }
 
   canvasCtx.restore();
@@ -177,6 +233,14 @@ function sendMotorCommand(panDelta) {
     ws.send(payload);
   }
 }
+
+// Select Mode Change
+selectTrackMode.addEventListener('change', (e) => {
+  trackingMode = e.target.value;
+  smoothedTargetX = null;
+  smoothedTargetY = null;
+  log(`Tracking mode set to: ${trackingMode}`);
+});
 
 // Toggle Camera Front/Back
 btnToggleCamera.addEventListener('click', () => {

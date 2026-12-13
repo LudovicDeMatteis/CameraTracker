@@ -20,6 +20,7 @@
       </div>
       <div class="hud-stats">
         <span class="hud-badge" id="fps-badge">0 FPS</span>
+        <span class="hud-badge" id="target-lock-badge">Target: Search</span>
         <span class="hud-badge" id="pan-delta-badge">Pan Delta: 0.00</span>
         <span class="hud-badge" id="rec-timer" style="display:none;">REC 00:00</span>
       </div>
@@ -37,6 +38,10 @@
     <!-- Controls Toolbar -->
     <footer class="controls-bar">
       <div class="control-group">
+        <select id="select-track-mode" class="select-input">
+          <option value="couple">Mode: Couple Midpoint</option>
+          <option value="solo">Mode: Solo Dancer</option>
+        </select>
         <button id="btn-toggle-camera" class="btn btn-secondary">Switch Camera</button>
         <button id="btn-toggle-tracking" class="btn btn-primary">Pause Tracking</button>
       </div>
@@ -53,7 +58,7 @@
         <span>System Log & Motor Output</span>
         <button id="btn-clear-log">Clear</button>
       </div>
-      <pre id="log-console">Initialized CameraTracker MVP...\n</pre>
+      <pre id="log-console">Initialized CameraTracker SW-02 Couple Tracking Module...\n</pre>
     </div>
   </div>
 

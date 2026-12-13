@@ -70,7 +70,17 @@ body {
   border-radius: 6px;
   font-size: 0.8rem;
   font-weight: 500;
-  font-mono: monospace;
+  font-family: monospace;
+}
+
+#target-lock-badge.locked {
+  background: #14532d;
+  color: #86efac;
+}
+
+#target-lock-badge.searching {
+  background: #713f12;
+  color: #fde047;
 }
 
 #rec-timer {
@@ -123,6 +133,19 @@ body {
 .control-group {
   display: flex;
   gap: 8px;
+  align-items: center;
+}
+
+.select-input {
+  padding: 10px 12px;
+  background: #334155;
+  color: var(--text-color);
+  border: 1px solid #475569;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
 }
 
 .btn {
