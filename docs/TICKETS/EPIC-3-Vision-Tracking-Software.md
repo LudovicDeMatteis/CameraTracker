@@ -3,8 +3,8 @@
 ## Tickets
 
 ### [SW-01] Camera Feed & Pose Estimation Pipeline
-- **Goal**: Build web app (WebRTC / MediaPipe) or mobile app (Python/OpenCV or native) to run pose estimation (MediaPipe Pose / YOLOv8-pose) on live video stream.
-- **Deliverable**: Real-time bounding box / skeleton tracking identifying body center of gravity.
+- **Goal**: Build web app (HTML5 / MediaPipe Pose) to run pose estimation on live camera video stream.
+- **Deliverable**: Real-time skeleton tracking identifying body center of gravity.
 - **Status**: TODO
 
 ### [SW-02] Target Selection & Couple Tracking Logic
@@ -12,7 +12,12 @@
 - **Deliverable**: Target centroid calculation `(target_x, target_y)` relative to video frame center.
 - **Status**: TODO
 
-### [SW-03] Transmitter Module
-- **Goal**: Send normalized error offsets `dx = target_x - center_x` to the ESP32 via BLE or WebSerial.
+### [SW-03] Transmitter Module (WebSockets / WebBluetooth)
+- **Goal**: Send normalized error offsets `dx = target_x - center_x` to the ESP32 via WebSocket or WebBluetooth.
 - **Deliverable**: Low-latency coordinate stream (> 30 Hz update rate).
+- **Status**: TODO
+
+### [SW-04] Video Recording & Storage Module (MediaRecorder)
+- **Goal**: Implement HTML5 `MediaRecorder` API to capture high-definition video during tracking and save/download `.mp4` / `.webm` files directly to device storage.
+- **Deliverable**: Start/Stop recording toggle button with instant video file download/save.
 - **Status**: TODO
