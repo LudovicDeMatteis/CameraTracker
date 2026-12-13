@@ -2,10 +2,10 @@
 
 ## Tickets
 
-### [SW-01] Camera Feed & Pose Estimation Pipeline
+### [SW-01] Camera Feed & Pose Estimation Pipeline [IN PROGRESS]
 - **Goal**: Build web app (HTML5 / MediaPipe Pose) to run pose estimation on live camera video stream.
 - **Deliverable**: Real-time skeleton tracking identifying body center of gravity.
-- **Status**: TODO
+- **Status**: IN PROGRESS
 
 ### [SW-02] Target Selection & Couple Tracking Logic
 - **Goal**: Implement multi-person tracking logic so that when two dancers are in frame, the center point between them is computed as the tracking target.
